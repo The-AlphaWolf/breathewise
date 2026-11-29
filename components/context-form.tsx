@@ -1,6 +1,6 @@
 "use client";
 
-import { CITIES } from "../lib/cities.ts";
+import { CITIES, HERE_ID } from "../lib/cities.ts";
 import { DEMO_IDS, DEMO_SCENARIOS, type DemoId } from "../lib/demo.ts";
 import type { HouseholdContext } from "../lib/rules.ts";
 
@@ -39,14 +39,29 @@ export function ContextForm({ cityId, onCity, geoError, mode, onMode, demoId, on
       <div className="setup-controls">
         <div className="field">
           <label htmlFor="city">City</label>
-          <select id="city" value={cityId} disabled={mode === "demo"} onChange={(e) => onCity(e.target.value)}>
-            {CITIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-            <option value="here">My current location (approximate)</option>
+          <select
+            id="city"
+            value={cityId}
+            disabled={mode === "demo"}
+            aria-invalid={geoError !== null}
+            aria-describedby={geoError !== null ? "city-error" : undefined}
+            onChange={(e) => onCity(e.target.value)}
+          >
+            {CITIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+            <option value={HERE_ID}>My current location (approximate)</option>
           </select>
-          {cityId === "here" ? (
+          {cityId === HERE_ID ? (
             <p className="field-hint">Rounded to about 1 km, used only for this request and not stored.</p>
           ) : null}
-          {geoError !== null ? <p className="model-error" role="alert">{geoError}</p> : null}
+          {geoError !== null ? (
+            <p className="model-error" id="city-error" role="alert">
+              {geoError}
+            </p>
+          ) : null}
           {mode === "demo" ? <p className="field-hint">Demo scenarios use Delhi NCR.</p> : null}
         </div>
 
@@ -79,11 +94,7 @@ export function ContextForm({ cityId, onCity, geoError, mode, onMode, demoId, on
         <div className="toggle-grid">
           {TOGGLES.map(({ key, label }) => (
             <label className="toggle-row" key={key}>
-              <input
-                type="checkbox"
-                checked={ctx[key]}
-                onChange={(e) => onCtx({ ...ctx, [key]: e.target.checked })}
-              />
+              <input type="checkbox" checked={ctx[key]} onChange={(e) => onCtx({ ...ctx, [key]: e.target.checked })} />
               <span>{label}</span>
             </label>
           ))}

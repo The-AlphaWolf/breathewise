@@ -1,6 +1,6 @@
 "use client";
 
-import { AUTO_REFRESH_MS, type AirSnapshot, formatIst, isStale, minutesAgo, STALE_AFTER_MINUTES } from "../lib/air.ts";
+import { type AirSnapshot, AUTO_REFRESH_MS, formatIst, isStale, minutesAgo, STALE_AFTER_MINUTES } from "../lib/air.ts";
 import { usAqiCategory } from "../lib/aqi.ts";
 import { type BetterWindow, windowRange } from "../lib/window.ts";
 
@@ -37,7 +37,9 @@ export function AirCard({ air, loading, error, now, betterWindow, onRefresh, onU
               ? "Could not refresh. The last forecast is shown below; check its time before relying on it."
               : "Official local alerts remain the best source right now."}
           </p>
-          <button className="model-button" type="button" onClick={onUseDemo}>Switch to demo data</button>
+          <button className="model-button" type="button" onClick={onUseDemo}>
+            Switch to demo data
+          </button>
         </div>
       ) : null}
 
@@ -45,15 +47,16 @@ export function AirCard({ air, loading, error, now, betterWindow, onRefresh, onU
         <>
           {stale ? (
             <p className="stale-banner" role="status">
-              This forecast is more than {STALE_AFTER_MINUTES / 60} hours old and may not reflect current air. Refresh before relying on it.
+              This forecast is more than {STALE_AFTER_MINUTES / 60} hours old and may not reflect current air. Refresh
+              before relying on it.
             </p>
           ) : null}
           <div className="status-heading">
             <div>
               <h2 id="air-title">{usAqiCategory(air.usAqi)}</h2>
               <p>
-                {air.usAqi === null ? "US AQI unavailable" : `US AQI ${Math.round(air.usAqi)}`} ·{" "}
-                {air.locationLabel}{stale ? " · latest value, may be outdated" : ""}
+                {air.usAqi === null ? "US AQI unavailable" : `US AQI ${Math.round(air.usAqi)}`} · {air.locationLabel}
+                {stale ? " · latest value, may be outdated" : ""}
               </p>
             </div>
           </div>
@@ -61,16 +64,29 @@ export function AirCard({ air, loading, error, now, betterWindow, onRefresh, onU
             PM2.5: {air.pm25 ?? "unavailable"} μg/m³ · PM10: {air.pm10 ?? "unavailable"} μg/m³
           </p>
           <dl className="source-list">
-            <div><dt>Source type</dt><dd>{demo ? "Demo fixture" : "Area-level model forecast"}</dd></div>
-            <div><dt>Source</dt><dd>{air.sourceName}</dd></div>
-            <div><dt>Index</dt><dd>US AQI (not the Indian National AQI)</dd></div>
-            <div><dt>Source time</dt><dd>{formatIst(air.sourceTimestamp)}</dd></div>
+            <div>
+              <dt>Source type</dt>
+              <dd>{demo ? "Demo fixture" : "Area-level model forecast"}</dd>
+            </div>
+            <div>
+              <dt>Source</dt>
+              <dd>{air.sourceName}</dd>
+            </div>
+            <div>
+              <dt>Index</dt>
+              <dd>US AQI (not the Indian National AQI)</dd>
+            </div>
+            <div>
+              <dt>Source time</dt>
+              <dd>{formatIst(air.sourceTimestamp)}</dd>
+            </div>
             {!demo && now !== null ? (
               <div>
                 <dt>Freshness</dt>
                 <dd>
                   Source time {Math.max(0, minutesAgo(air.sourceTimestamp, now))} min ago · fetched{" "}
-                  {Math.max(0, Math.round((now - Date.parse(air.retrievedAt)) / 60_000))} min ago · auto-refreshes every {AUTO_REFRESH_MS / 60_000} min
+                  {Math.max(0, Math.round((now - Date.parse(air.retrievedAt)) / 60_000))} min ago · auto-refreshes every{" "}
+                  {AUTO_REFRESH_MS / 60_000} min
                 </dd>
               </div>
             ) : null}

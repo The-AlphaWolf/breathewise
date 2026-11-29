@@ -20,10 +20,7 @@ function plusOneHour(time: string): string {
  * Lowest-average 2-hour window strictly after the current hour, shown only
  * when it is at least 20% lower than the current US AQI.
  */
-export function findBetterWindow(
-  hourly: readonly HourlyPoint[],
-  currentAqi: number | null,
-): BetterWindow | null {
+export function findBetterWindow(hourly: readonly HourlyPoint[], currentAqi: number | null): BetterWindow | null {
   if (currentAqi === null || currentAqi <= 0) return null;
 
   let best: { index: number; avg: number } | null = null;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type AirSnapshot, UNAVAILABLE_MESSAGE } from "./air.ts";
-import { cityById } from "./cities.ts";
+import { cityById, HERE_ID } from "./cities.ts";
 
 export class AirError extends Error {
   readonly status: number;
@@ -25,7 +25,7 @@ export async function fetchLiveAir(target: LiveTarget): Promise<AirSnapshot> {
   const place =
     typeof target === "string"
       ? cityById(target)
-      : { id: "here", label: "Your location (approx.)", latitude: target.lat, longitude: target.lon };
+      : { id: HERE_ID, label: "Your location (approx.)", latitude: target.lat, longitude: target.lon };
   if (place === undefined) throw new AirError("Unknown city.", 400);
 
   const query = new URLSearchParams({
@@ -67,6 +67,7 @@ export async function fetchLiveAir(target: LiveTarget): Promise<AirSnapshot> {
     pm10: clean(current.pm10),
     usAqi: clean(current.us_aqi),
     hourly: hourly.time.map((time, i) => ({ time, usAqi: clean(hourly.us_aqi[i]) })),
-    caveat: "This is an area-level modelled condition, not a nearby CPCB station observation. Do not read it as Indian National AQI.",
+    caveat:
+      "This is an area-level modelled condition, not a nearby CPCB station observation. Do not read it as Indian National AQI.",
   };
 }

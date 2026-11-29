@@ -10,3 +10,6 @@ export const CITIES = [
 export type CityId = (typeof CITIES)[number]["id"];
 export const CITY_IDS = CITIES.map((c) => c.id) as [CityId, ...CityId[]];
 export const cityById = (id: string) => CITIES.find((c) => c.id === id);
+export const DEFAULT_CITY_ID: CityId = "delhi-ncr";
+/** Pseudo city id for the user's own rounded location. */
+export const HERE_ID = "here";

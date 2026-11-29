@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HERE_ID } from "./cities.ts";
 
 export const airSnapshotSchema = z.object({
   mode: z.enum(["live", "demo"]),
@@ -27,7 +28,7 @@ export type Coords = { readonly lat: number; readonly lon: number };
 
 /** Live-data endpoint for a city, or for the user's rounded coordinates when "here" is chosen. */
 export function airUrl(cityId: string, coords: Coords | null): string {
-  return cityId === "here" && coords !== null
+  return cityId === HERE_ID && coords !== null
     ? `/api/air-quality?lat=${coords.lat}&lon=${coords.lon}`
     : `/api/air-quality?city=${encodeURIComponent(cityId)}`;
 }

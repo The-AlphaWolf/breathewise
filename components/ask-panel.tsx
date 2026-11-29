@@ -13,11 +13,12 @@ type Props = {
   readonly text: string;
   readonly questionId: QuestionId | null;
   readonly onQuestion: (text: string, id: QuestionId | null) => void;
+  readonly canAsk: boolean;
   readonly onAsk: () => void;
   readonly view: AskView;
 };
 
-export function AskPanel({ text, questionId, onQuestion, onAsk, view }: Props) {
+export function AskPanel({ text, questionId, onQuestion, canAsk, onAsk, view }: Props) {
   const busy = view.status === "loading";
   return (
     <section className="assistant-section" aria-labelledby="assistant-title">
@@ -25,12 +26,11 @@ export function AskPanel({ text, questionId, onQuestion, onAsk, view }: Props) {
         <p className="eyebrow">4 · Ask BreatheWise</p>
         <h2 id="assistant-title">Get an AI explanation</h2>
         <p>
-          The AI can only reorder and explain the actions your rules-based plan already approved. If it is
-          unavailable or fails a check, you keep the plan above.
+          The AI can only reorder and explain the actions your rules-based plan already approved. If it is unavailable
+          or fails a check, you keep the plan above.
         </p>
         <p className="caveat">
-          Sent to the model: city, air level, your choices above and the question text. No name, address or
-          coordinates.
+          Sent to the model: city, air level, your choices above and the question text. No name, address or coordinates.
         </p>
       </div>
       <div className="assistant-panel">
@@ -58,11 +58,24 @@ export function AskPanel({ text, questionId, onQuestion, onAsk, view }: Props) {
             value={text}
             onChange={(e) => onQuestion(e.target.value, null)}
           />
-          <p className="field-hint" id="question-count">{text.length}/{MAX_QUESTION_LENGTH}</p>
+          <p className="field-hint" id="question-count">
+            {text.length}/{MAX_QUESTION_LENGTH}
+          </p>
         </div>
-        <button className="ai-button" type="button" disabled={busy} onClick={onAsk}>
+        <button
+          className="ai-button"
+          type="button"
+          disabled={busy || !canAsk}
+          aria-describedby={canAsk ? undefined : "ask-needs-air"}
+          onClick={onAsk}
+        >
           {busy ? "Preparing explanation…" : "Explain my plan"}
         </button>
+        {canAsk ? null : (
+          <p className="field-hint" id="ask-needs-air">
+            Available once air data has loaded.
+          </p>
+        )}
         <div className="answer-box" aria-live="polite">
           {view.status === "idle" ? <p>Choose a question or just press “Explain my plan”.</p> : null}
           {view.status === "loading" ? <p>Preparing explanation…</p> : null}
@@ -75,7 +88,9 @@ export function AskPanel({ text, questionId, onQuestion, onAsk, view }: Props) {
           ) : null}
           {view.status === "unavailable" ? (
             <>
-              <p className="model-error" role="alert">{view.message}</p>
+              <p className="model-error" role="alert">
+                {view.message}
+              </p>
               {view.fallback !== null ? (
                 <>
                   <p className="answer-label">Rules-based answer</p>

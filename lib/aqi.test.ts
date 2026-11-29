@@ -4,8 +4,18 @@ import { aqiLevel, effectiveLevel, usAqiCategory } from "./aqi.ts";
 
 test("US AQI level boundaries", () => {
   const cases: [number, number][] = [
-    [0, 0], [50, 0], [51, 1], [100, 1], [101, 2], [150, 2],
-    [151, 3], [200, 3], [201, 4], [300, 4], [301, 5], [500, 5],
+    [0, 0],
+    [50, 0],
+    [51, 1],
+    [100, 1],
+    [101, 2],
+    [150, 2],
+    [151, 3],
+    [200, 3],
+    [201, 4],
+    [300, 4],
+    [301, 5],
+    [500, 5],
   ];
   for (const [aqi, level] of cases) assert.equal(aqiLevel(aqi), level, `aqi ${aqi}`);
 });

@@ -5,11 +5,11 @@ import { aiOutputSchema, buildPrompt, MAX_QUESTION_LENGTH, SYSTEM_PROMPT, valida
 import type { AirSnapshot } from "../../../lib/air.ts";
 import { AirError, fetchLiveAir } from "../../../lib/air-server.ts";
 import { aqiLevel, LEVEL_LABELS } from "../../../lib/aqi.ts";
-import { CITY_IDS } from "../../../lib/cities.ts";
-import { parseCoords } from "../../../lib/geo.ts";
+import { CITY_IDS, HERE_ID } from "../../../lib/cities.ts";
 import { DEMO_IDS, DEMO_SCENARIOS } from "../../../lib/demo.ts";
+import { parseCoords } from "../../../lib/geo.ts";
 import { rateLimited } from "../../../lib/rate-limit.ts";
-import { contextSchema, planActions } from "../../../lib/rules.ts";
+import { allActions, contextSchema, planActions } from "../../../lib/rules.ts";
 import { findBetterWindow } from "../../../lib/window.ts";
 
 export const maxDuration = 30; // seconds; the model call itself is capped at 12 s
@@ -21,7 +21,7 @@ const MODEL_TIMEOUT_MS = 12_000;
 const requestSchema = z.object({
   source: z.discriminatedUnion("mode", [
     z.object({ mode: z.literal("live"), cityId: z.enum(CITY_IDS) }),
-    z.object({ mode: z.literal("here"), lat: z.number(), lon: z.number() }),
+    z.object({ mode: z.literal(HERE_ID), lat: z.number(), lon: z.number() }),
     z.object({ mode: z.literal("demo"), scenarioId: z.enum(DEMO_IDS) }),
   ]),
   context: contextSchema,
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   try {
     if (source.mode === "demo") {
       air = DEMO_SCENARIOS[source.scenarioId].snapshot;
-    } else if (source.mode === "here") {
+    } else if (source.mode === HERE_ID) {
       const here = parseCoords(source.lat, source.lon);
       if (here === null) return fail(400, "Invalid request.");
       air = await fetchLiveAir(here);
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
   const level = aqiLevel(air.usAqi);
   const betterWindow = findBetterWindow(air.hourly, air.usAqi);
   const plan = planActions(context, level, betterWindow);
-  const approved = new Set([...plan.top, ...plan.more].map((a) => a.id));
+  const approved = new Set(allActions(plan).map((a) => a.id));
 
   const started = Date.now();
   try {
@@ -92,7 +92,12 @@ export async function POST(request: Request) {
     if (!checked.ok) return fail(502, "AI explanation did not pass validation.");
     return Response.json({ ai: checked.value });
   } catch (error) {
-    console.error("[plan] model call failed after", Date.now() - started, "ms:", error instanceof Error ? error.message : "unknown error");
+    console.error(
+      "[plan] model call failed after",
+      Date.now() - started,
+      "ms:",
+      error instanceof Error ? error.message : "unknown error",
+    );
     return fail(502, "AI explanation is temporarily unavailable.");
   }
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -26,7 +26,9 @@ test("spacing values sit on the 4px grid (1px and 2px nudges allowed)", () => {
       if (!SPACING.test(prop.trim())) continue;
       const values = lengths(rest.join(":"));
       if (values === null) continue;
-      for (const v of values) if (Math.abs(v) % 4 !== 0 && Math.abs(v) !== 1 && Math.abs(v) !== 2) bad.push(`${selector} { ${prop.trim()}: ${rest.join(":").trim()} }`);
+      for (const v of values)
+        if (Math.abs(v) % 4 !== 0 && Math.abs(v) !== 1 && Math.abs(v) !== 2)
+          bad.push(`${selector} { ${prop.trim()}: ${rest.join(":").trim()} }`);
     }
   }
   assert.deepEqual([...new Set(bad)], [], "off-grid spacing");

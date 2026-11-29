@@ -5,8 +5,13 @@ import { type HouseholdContext, planActions } from "./rules.ts";
 import type { BetterWindow } from "./window.ts";
 
 const base: HouseholdContext = {
-  extraCaution: false, schoolRun: false, hasTransit: false, mustDrive: false,
-  biomassCooking: false, lowBudget: false, ownsPurifier: false,
+  extraCaution: false,
+  schoolRun: false,
+  hasTransit: false,
+  mustDrive: false,
+  biomassCooking: false,
+  lowBudget: false,
+  ownsPurifier: false,
 };
 const window: BetterWindow = { start: "2026-11-20T14:00", end: "2026-11-20T16:00", avgAqi: 120, gainPercent: 40 };
 const ids = (r: ReturnType<typeof planActions>) => [...r.top, ...r.more].map((a) => a.id);
@@ -14,8 +19,10 @@ const LEVELS: Level[] = [0, 1, 2, 3, 4, 5];
 
 function everyContext(): HouseholdContext[] {
   const keys = Object.keys(base) as (keyof HouseholdContext)[];
-  return Array.from({ length: 1 << keys.length }, (_, mask) =>
-    Object.fromEntries(keys.map((k, i) => [k, (mask & (1 << i)) !== 0])) as HouseholdContext);
+  return Array.from(
+    { length: 1 << keys.length },
+    (_, mask) => Object.fromEntries(keys.map((k, i) => [k, (mask & (1 << i)) !== 0])) as HouseholdContext,
+  );
 }
 
 test("extra caution raises the effective level for exposure rules", () => {
@@ -66,8 +73,14 @@ test("top 3 always include one indoor and one emissions action", () => {
         const label = JSON.stringify({ ctx, level, w: w !== null });
         assert.equal(top.length, 3, label);
         assert.equal(new Set(top.map((a) => a.id)).size, 3, label);
-        assert.ok(top.some((a) => a.impact.indoor !== undefined), `indoor ${label}`);
-        assert.ok(top.some((a) => a.impact.emissions !== undefined), `emissions ${label}`);
+        assert.ok(
+          top.some((a) => a.impact.indoor !== undefined),
+          `indoor ${label}`,
+        );
+        assert.ok(
+          top.some((a) => a.impact.emissions !== undefined),
+          `emissions ${label}`,
+        );
       }
     }
   }

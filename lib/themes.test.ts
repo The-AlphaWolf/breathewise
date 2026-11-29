@@ -24,28 +24,46 @@ function contrast(a: string, b: string): number {
 
 // [foreground token, background token, minimum ratio]: 4.5 for text, 3 for focus rings and UI edges.
 const PAIRS: [string, string, number][] = [
-  ["ink", "paper", 4.5], ["ink", "surface", 4.5], ["ink", "field", 4.5], ["ink", "blue-soft", 4.5],
-  ["muted", "paper", 4.5], ["muted", "surface", 4.5],
-  ["body", "surface", 4.5], ["body", "answer-bg", 4.5],
-  ["blue", "surface", 4.5], ["blue", "blue-soft", 4.5],
-  ["on-accent", "blue", 4.5], ["on-ink", "ink", 4.5],
-  ["warn-fg", "warn-bg", 4.5], ["ok-fg", "ok-bg", 4.5],
+  ["ink", "paper", 4.5],
+  ["ink", "surface", 4.5],
+  ["ink", "field", 4.5],
+  ["ink", "blue-soft", 4.5],
+  ["muted", "paper", 4.5],
+  ["muted", "surface", 4.5],
+  ["body", "surface", 4.5],
+  ["body", "answer-bg", 4.5],
+  ["blue", "surface", 4.5],
+  ["blue", "blue-soft", 4.5],
+  ["on-accent", "blue", 4.5],
+  ["on-ink", "ink", 4.5],
+  ["warn-fg", "warn-bg", 4.5],
+  ["ok-fg", "ok-bg", 4.5],
   ["danger", "surface", 4.5],
-  ["hero-fg", "hero-a", 4.5], ["hero-fg", "hero-b", 4.5],
-  ["hero-muted", "hero-a", 4.5], ["hero-muted", "hero-b", 4.5],
-  ["focus", "paper", 3], ["focus", "surface", 3],
+  ["hero-fg", "hero-a", 4.5],
+  ["hero-fg", "hero-b", 4.5],
+  ["hero-muted", "hero-a", 4.5],
+  ["hero-muted", "hero-b", 4.5],
+  ["focus", "paper", 3],
+  ["focus", "surface", 3],
 ];
 
 // Shape and type tokens are shared by both themes and live in the plain :root block.
 const SHAPE = /^(w|r|label|track|badge)-|^font-ui$/;
-const colourKeys = (id: string) => Object.keys(tokens(id)).filter((k) => !SHAPE.test(k)).sort();
+const colourKeys = (id: string) =>
+  Object.keys(tokens(id))
+    .filter((k) => !SHAPE.test(k))
+    .sort();
 
 test("both themes define the same colour tokens, and no shape tokens", () => {
   const base = colourKeys("light");
   assert.ok(base.length > 20);
   for (const { id } of THEMES) {
     assert.deepEqual(colourKeys(id), base, id);
-    assert.deepEqual(Object.keys(tokens(id)).filter((k) => SHAPE.test(k)), [], `${id} must not override shape tokens`);
+    assert.deepEqual(
+      Object.keys(tokens(id)).filter((k) => SHAPE.test(k)),
+      [],
+      `${id} must not override shape tokens`,
+    );
   }
 });
 

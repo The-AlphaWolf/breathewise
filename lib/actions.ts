@@ -1,7 +1,6 @@
 import type { Level } from "./aqi.ts";
 
-export type ContextFlag =
-  | "mustDrive" | "hasTransit" | "ownsPurifier" | "biomassCooking" | "schoolRun" | "betterWindow";
+export type ContextFlag = "mustDrive" | "hasTransit" | "ownsPurifier" | "biomassCooking" | "schoolRun" | "betterWindow";
 
 export type Action = {
   readonly id: string;
@@ -33,7 +32,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Based on an area-level model forecast; street-level air can differ.",
     impact: { exposure: "May lower time spent in the worst air of the day." },
     when: { minLevel: 1, maxLevel: 2, requires: ["betterWindow"] },
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "outdoor-indoor-alt",
@@ -41,10 +41,12 @@ export const ACTIONS: readonly Action[] = [
     do: "Replace optional running, sports or long playground time with an indoor game, stretching or a walk in a large indoor space.",
     why: "Hard exercise raises how much air you breathe, so it adds more particles on a high-pollution day.",
     fallback: "If outdoor time is essential, keep it short and easy, and take breaks.",
-    assumption: "Applies when air quality is unhealthy for sensitive groups or worse, including extra-caution households.",
+    assumption:
+      "Applies when air quality is unhealthy for sensitive groups or worse, including extra-caution households.",
     impact: { exposure: "Reduces exertion in polluted air, which can lower the amount of particles breathed in." },
     when: { minLevel: 2 },
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "school-run-combine",
@@ -55,7 +57,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Assumes a private vehicle is already used for the school run.",
     impact: { emissions: "Fewer separate vehicle trips means lower household transport emissions." },
     when: { requires: ["schoolRun"] },
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "transit-swap",
@@ -66,7 +69,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Transit is not automatically lower exposure: platforms and busy roads can be polluted too.",
     impact: { emissions: "Lower household transport emissions for that trip. No exposure benefit is claimed." },
     when: { requires: ["hasTransit"], excludes: ["mustDrive"] },
-    cost: "low", scope: "household",
+    cost: "low",
+    scope: "household",
   },
   {
     id: "carpool",
@@ -77,7 +81,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Needs another family with a similar route and schedule.",
     impact: { emissions: "Fewer vehicles on the school route lowers shared emissions and gate congestion." },
     when: { requires: ["schoolRun"] },
-    cost: "free", scope: "community",
+    cost: "free",
+    scope: "community",
   },
   {
     id: "no-idling",
@@ -91,7 +96,8 @@ export const ACTIONS: readonly Action[] = [
       exposure: "Can reduce exhaust where people queue or wait nearby.",
     },
     when: { requires: ["mustDrive"] },
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "wfh",
@@ -105,7 +111,8 @@ export const ACTIONS: readonly Action[] = [
       exposure: "Avoids commute time outdoors and in traffic.",
     },
     when: { minLevel: 3, excludes: ["mustDrive"] },
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "no-burning",
@@ -116,7 +123,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Applies at any air quality level; it matters most in winter.",
     impact: { emissions: "Avoids a local source of particles and smoke across the neighbourhood." },
     when: {},
-    cost: "free", scope: "community",
+    cost: "free",
+    scope: "community",
   },
   {
     id: "cooking-clean",
@@ -127,7 +135,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Never block ventilation or exits; follow appliance instructions.",
     impact: { indoor: "Lowers particles produced inside the home." },
     when: { requires: ["biomassCooking"] },
-    cost: "low", scope: "household",
+    cost: "low",
+    scope: "household",
   },
   {
     id: "no-incense",
@@ -138,7 +147,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "A source-control step, not a replacement for official guidance.",
     impact: { indoor: "Avoids adding particles indoors." },
     when: {},
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "damp-clean",
@@ -149,7 +159,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "A low-effort source-control step.",
     impact: { indoor: "Keeps settled dust from being stirred back into the air." },
     when: {},
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "clean-room",
@@ -160,7 +171,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Never reduce required ventilation, cooling, heating or exit access.",
     impact: { indoor: "Helps keep one space lower in particles." },
     when: { minLevel: 2, excludes: ["ownsPurifier"] },
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
   {
     id: "purifier-run",
@@ -171,7 +183,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Check that the filter is clean and follow the manufacturer instructions.",
     impact: { indoor: "Can lower indoor particle levels in that room." },
     when: { minLevel: 1, requires: ["ownsPurifier"] },
-    cost: "equipment", scope: "household",
+    cost: "equipment",
+    scope: "household",
   },
   {
     id: "ventilate-window",
@@ -182,7 +195,8 @@ export const ACTIONS: readonly Action[] = [
     assumption: "Based on an area-level forecast; not suitable when outdoor air is unhealthy.",
     impact: { indoor: "Refreshes indoor air at the lowest-pollution time of the day." },
     when: { maxLevel: 2, requires: ["betterWindow"] },
-    cost: "free", scope: "household",
+    cost: "free",
+    scope: "household",
   },
 ];
 

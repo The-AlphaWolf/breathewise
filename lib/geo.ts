@@ -2,7 +2,10 @@
 const LAT = [6.5, 35.7] as const;
 const LON = [68, 97.5] as const;
 
-const toNumber = (v: unknown) => (typeof v === "string" ? (v.trim() === "" ? Number.NaN : Number(v)) : v);
+function toNumber(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  return v.trim() === "" ? Number.NaN : Number(v);
+}
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Validates and rounds coordinates to 2 decimals (~1 km) so precise locations are never used or sent on. */

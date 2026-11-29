@@ -3,7 +3,9 @@ import { afterEach, test } from "node:test";
 import { fetchLiveAir } from "./air-server.ts";
 
 const realFetch = globalThis.fetch;
-afterEach(() => { globalThis.fetch = realFetch; });
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
 
 const payload = {
   current: { time: "2026-11-23T10:30", pm2_5: 100, pm10: 110, us_aqi: 189 },

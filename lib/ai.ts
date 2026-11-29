@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { actionById } from "./actions.ts";
-import type { HouseholdContext, Plan } from "./rules.ts";
+import { allActions, type HouseholdContext, type Plan } from "./rules.ts";
 import type { BetterWindow } from "./window.ts";
 
 export const MAX_QUESTION_LENGTH = 300;
@@ -36,7 +36,11 @@ export function buildPrompt(input: {
   readonly plan: Plan;
   readonly question: string;
 }): string {
-  const describe = (a: { id: string; title: string; impact: object }) => ({ id: a.id, title: a.title, impact: a.impact });
+  const describe = (a: { id: string; title: string; impact: object }) => ({
+    id: a.id,
+    title: a.title,
+    impact: a.impact,
+  });
   return [
     `AREA: ${input.cityLabel} (US AQI category: ${input.levelLabel})`,
     `BETTER WINDOW: ${input.betterWindow === null ? "none" : `${input.betterWindow.start} to ${input.betterWindow.end}`}`,
@@ -50,7 +54,9 @@ export function buildPrompt(input: {
 // Plain text only: block links, bare domains, HTML and markdown links.
 const FORBIDDEN_TEXT = /https?:|www\.|\b[a-z0-9-]+\.(com|in|org|net|io|co|gov|edu)\b|[<>`]|\]\(/i;
 
-export type Validated = { readonly ok: true; readonly value: AiOutput } | { readonly ok: false; readonly reason: string };
+export type Validated =
+  | { readonly ok: true; readonly value: AiOutput }
+  | { readonly ok: false; readonly reason: string };
 
 /** The real guardrail: the model output is only used when every check passes. */
 export function validateAiOutput(raw: unknown, approved: ReadonlySet<string>): Validated {
@@ -73,4 +79,11 @@ export function validateAiOutput(raw: unknown, approved: ReadonlySet<string>): V
   if (texts.some((t) => FORBIDDEN_TEXT.test(t))) return { ok: false, reason: "forbidden-text" };
 
   return { ok: true, value: out };
+}
+
+/** Reorders an approved plan by a validated AI answer; ids outside the plan are dropped. */
+export function applyAiRanking(plan: Plan, ai: AiOutput): Plan {
+  const all = allActions(plan);
+  const top = ai.rankedActionIds.flatMap((id) => all.filter((a) => a.id === id));
+  return { top, more: all.filter((a) => !top.includes(a)) };
 }

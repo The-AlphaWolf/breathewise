@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { AUTO_REFRESH_MS, type AirSnapshot, airSnapshotSchema, UNAVAILABLE_MESSAGE } from "../lib/air.ts";
+import { type AirSnapshot, AUTO_REFRESH_MS, airSnapshotSchema, UNAVAILABLE_MESSAGE } from "../lib/air.ts";
 
 const errorBody = z.object({ error: z.string() });
 
@@ -42,7 +42,9 @@ export function useLiveAir(enabled: boolean, url: string) {
       .catch((e: unknown) => {
         if (!controller.signal.aborted) setError(e instanceof Error ? e.message : UNAVAILABLE_MESSAGE);
       })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [enabled, url, reload]);
 
@@ -58,7 +60,9 @@ export function useLiveAir(enabled: boolean, url: string) {
   useEffect(() => {
     if (!enabled) return;
     const refresh = () => setReload((n) => n + 1);
-    const timer = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, AUTO_REFRESH_MS);
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") refresh();
+    }, AUTO_REFRESH_MS);
     const onVisible = () => {
       const last = lastFetched.current;
       if (document.visibilityState === "visible" && last !== null && Date.now() - last > AUTO_REFRESH_MS) refresh();

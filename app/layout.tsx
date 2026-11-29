@@ -6,8 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "BreatheWise | Urban Air Quality Assistant",
-  description:
-    "A context-aware planner for safer, lower-emission choices during urban air pollution.",
+  description: "A context-aware planner for safer, lower-emission choices during urban air pollution.",
 };
 
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });

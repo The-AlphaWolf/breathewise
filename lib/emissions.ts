@@ -5,6 +5,7 @@
  */
 export const FACTORS_KG_PER_KM = { twoWheeler: 0.04, car: 0.12 } as const;
 export type Vehicle = keyof typeof FACTORS_KG_PER_KM;
+export const isVehicle = (v: string): v is Vehicle => Object.hasOwn(FACTORS_KG_PER_KM, v);
 
 const MAX_KM = 100;
 const MAX_TRIPS = 14;

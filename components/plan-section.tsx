@@ -20,16 +20,40 @@ function PlanCard({ action, why }: { readonly action: Action; readonly why: stri
         {action.scope === "community" ? <span className="impact-badge">Community</span> : null}
       </div>
       <h3>{action.title}</h3>
-      <p><strong>Do:</strong> {action.do}</p>
-      <p><strong>Why:</strong> {action.why}</p>
-      {why !== undefined ? <p className="why-for-you"><strong>For your household:</strong> {why}</p> : null}
+      <p>
+        <strong>Do:</strong> {action.do}
+      </p>
+      <p>
+        <strong>Why:</strong> {action.why}
+      </p>
+      {why !== undefined ? (
+        <p className="why-for-you">
+          <strong>For your household:</strong> {why}
+        </p>
+      ) : null}
       <ul className="impact-list">
-        {exposure ? <li><strong>Exposure:</strong> {exposure}</li> : null}
-        {emissions ? <li><strong>Emissions:</strong> {emissions}</li> : null}
-        {indoor ? <li><strong>Indoor air:</strong> {indoor}</li> : null}
+        {exposure ? (
+          <li>
+            <strong>Exposure:</strong> {exposure}
+          </li>
+        ) : null}
+        {emissions ? (
+          <li>
+            <strong>Emissions:</strong> {emissions}
+          </li>
+        ) : null}
+        {indoor ? (
+          <li>
+            <strong>Indoor air:</strong> {indoor}
+          </li>
+        ) : null}
       </ul>
-      <p><strong>Fallback:</strong> {action.fallback}</p>
-      <p className="caveat"><strong>Assumption:</strong> {action.assumption}</p>
+      <p>
+        <strong>Fallback:</strong> {action.fallback}
+      </p>
+      <p className="caveat">
+        <strong>Assumption:</strong> {action.assumption}
+      </p>
     </article>
   );
 }
@@ -46,7 +70,9 @@ export function PlanSection({ top, more, whyForYou }: Props) {
       </div>
       <ol className="recommendation-grid">
         {top.map((action) => (
-          <li key={action.id}><PlanCard action={action} why={whyForYou.get(action.id)} /></li>
+          <li key={action.id}>
+            <PlanCard action={action} why={whyForYou.get(action.id)} />
+          </li>
         ))}
       </ol>
       {more.length > 0 ? (
@@ -54,7 +80,9 @@ export function PlanSection({ top, more, whyForYou }: Props) {
           <summary>More options ({more.length})</summary>
           <ul>
             {more.map((a) => (
-              <li key={a.id}><strong>{a.title}.</strong> {a.do}</li>
+              <li key={a.id}>
+                <strong>{a.title}.</strong> {a.do}
+              </li>
             ))}
           </ul>
         </details>

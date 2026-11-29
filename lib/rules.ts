@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Action, ACTIONS, type ContextFlag } from "./actions.ts";
+import { ACTIONS, type Action, type ContextFlag } from "./actions.ts";
 import { effectiveLevel, type Level } from "./aqi.ts";
 import type { BetterWindow } from "./window.ts";
 
@@ -43,12 +43,13 @@ export function planActions(ctx: HouseholdContext, level: Level | null, betterWi
     return s;
   };
 
-  const ranked = ACTIONS
-    .filter((a) =>
+  const ranked = ACTIONS.filter(
+    (a) =>
       effective >= (a.when.minLevel ?? 0) &&
       effective <= (a.when.maxLevel ?? 5) &&
       (a.when.requires ?? []).every((f) => flags.has(f)) &&
-      !(a.when.excludes ?? []).some((f) => flags.has(f)))
+      !(a.when.excludes ?? []).some((f) => flags.has(f)),
+  )
     .map((a, index) => ({ a, index, s: score(a) }))
     .sort((x, y) => y.s - x.s || x.index - y.index)
     .map((x) => x.a);
@@ -71,3 +72,6 @@ export function planActions(ctx: HouseholdContext, level: Level | null, betterWi
     more: ranked.filter((a) => !picked.has(a)),
   };
 }
+
+/** Every approved action, top first. */
+export const allActions = (plan: Plan): readonly Action[] => [...plan.top, ...plan.more];

@@ -67,7 +67,7 @@ Header outside `main`, one `h1`, labelled form controls with native fieldsets, `
 ```bash
 npm ci
 npm test          # node:test, no extra dependencies
-npm run lint      # Biome (recommended rules)
+npm run lint      # Biome: lint + formatting check (npm run format fixes)
 npm run typecheck
 npm run build
 ```
